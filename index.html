@@ -53,7 +53,22 @@ align-items:flex-start
 <div class="modal-content" id="modalContent"></div>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAB0EgjNZfE0TUH8NbIxfTv4x4PneBVLe0",
+  authDomain: "boxing-club-969b8.firebaseapp.com",
+  projectId: "boxing-club-969b8",
+  storageBucket: "boxing-club-969b8.firebasestorage.app",
+  messagingSenderId: "1097463856608",
+  appId: "1:1097463856608:web:8efbd878060b029238bf85"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
 const ADMIN_PASS="admin123";
 
 const DATA = {
@@ -82,19 +97,37 @@ const DATA = {
   "contactsText": "Телефон главного тренера: 79500549210"
 };
 
-let trainings = DATA.trainings;
-let competitions = DATA.competitions;
-let aboutText = DATA.aboutText;
-let aboutImg = DATA.aboutImg;
-let contactsText = DATA.contactsText;
+let trainings = [];
+let competitions = [];
+let aboutText = "";
+let aboutImg = "";
+let contactsText = "";
 
+async function loadData(){
+  const ref = doc(db, "site", "content");
+  const snap = await getDoc(ref);
 
-function save(){
-localStorage.setItem("trainings",JSON.stringify(trainings));
-localStorage.setItem("competitions",JSON.stringify(competitions));
-localStorage.setItem("aboutText",aboutText);
-localStorage.setItem("aboutImg",aboutImg);
-localStorage.setItem("contactsText",contactsText);
+  if(snap.exists()){
+    const d = snap.data();
+
+    trainings = d.trainings || [];
+    competitions = d.competitions || [];
+    aboutText = d.aboutText || "";
+    aboutImg = d.aboutImg || "";
+    contactsText = d.contactsText || "";
+  }
+
+  renderSite();
+}
+
+async function save(){
+  await setDoc(doc(db, "site", "content"), {
+    trainings,
+    competitions,
+    aboutText,
+    aboutImg,
+    contactsText
+  });
 }
 
 /* ---------- САЙТ ---------- */
@@ -306,7 +339,9 @@ r.onload=()=>cb(r.result);
 r.readAsDataURL(f);
 }
 
+loadData();
 showSite();
+
 </script>
 </body>
 </html>
